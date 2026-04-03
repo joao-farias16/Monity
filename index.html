@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Monity · Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fas fa-chart-line"></i>
+                <span>Monity</span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="transacoes.html" class="nav-item">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transações</span>
+                </a>
+                <a href="relatorios.html" class="nav-item">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Relatórios</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <i class="fas fa-brain"></i> <span>Modo Realidade</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header">
+                <h1>Visão geral</h1>
+                <p>Organize suas finanças com clareza</p>
+            </header>
+
+            <div class="cards-grid">
+                <div class="card card-receitas">
+                    <div class="card-icon"><i class="fas fa-arrow-up"></i></div>
+                    <div class="card-info">
+                        <span class="card-label">Total de Receitas</span>
+                        <span class="card-value" id="totalReceitas">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="card card-despesas">
+                    <div class="card-icon"><i class="fas fa-arrow-down"></i></div>
+                    <div class="card-info">
+                        <span class="card-label">Total de Despesas</span>
+                        <span class="card-value" id="totalDespesas">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="card card-saldo">
+                    <div class="card-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="card-info">
+                        <span class="card-label">Saldo Atual</span>
+                        <span class="card-value" id="saldoAtual">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="realidade-card">
+                <div class="realidade-header">
+                    <i class="fas fa-eye"></i>
+                    <h2>🔍 Modo Realidade</h2>
+                    <span class="badge-destaque">Análise dos últimos 30 dias</span>
+                </div>
+                <div class="realidade-stats">
+                    <div class="real-item">
+                        <span class="real-label">📈 Receitas mensais (últimos 30d)</span>
+                        <strong id="receitasMensais">R$ 0,00</strong>
+                    </div>
+                    <div class="real-item">
+                        <span class="real-label">📉 Despesas mensais (últimos 30d)</span>
+                        <strong id="despesasMensais">R$ 0,00</strong>
+                    </div>
+                    <div class="real-item">
+                        <span class="real-label">⚖️ Saldo mensal</span>
+                        <strong id="saldoMensalReal">R$ 0,00</strong>
+                    </div>
+                </div>
+                <div class="projecao-box">
+                    <i class="fas fa-chart-line"></i>
+                    <div>
+                        <div class="projecao-titulo">📌 Projeção para 3 meses</div>
+                        <div class="projecao-valor" id="projecao3Meses">R$ 0,00</div>
+                        <div class="mensagem-inteligente" id="mensagemInteligente"></div>
+                    </div>
+                </div>
+                <div class="saude-financeira">
+                    <div class="saude-titulo"><i class="fas fa-heartbeat"></i> Saúde Financeira</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-fill" id="progressFill" style="width: 0%;"></div>
+                    </div>
+                    <div class="saude-status" id="saudeStatus">Calculando...</div>
+                </div>
+            </div>
+
+            <div class="ultimas-transacoes">
+                <div class="section-header">
+                    <h3><i class="fas fa-history"></i> Últimas movimentações</h3>
+                    <a href="transacoes.html" class="link-ver-todas">Ver todas →</a>
+                </div>
+                <div id="listaResumoTransacoes" class="lista-resumo">
+                    <div class="empty-state">Nenhuma transação registrada</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            if(typeof carregarTransacoes === 'function') {
+                carregarTransacoes();
+            }
+            atualizarDashboard();
+            renderizarUltimasTransacoes();
+        });
+    </script>
+</body>
+</html>

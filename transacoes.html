@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monity · Transações</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fas fa-chart-line"></i>
+                <span>Monity</span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="transacoes.html" class="nav-item active">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transações</span>
+                </a>
+                <a href="relatorios.html" class="nav-item">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Relatórios</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <i class="fas fa-brain"></i> <span>Modo Realidade</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header">
+                <h1>Gerenciar transações</h1>
+                <p>Adicione, visualize e remova seus registros</p>
+            </header>
+
+            <div class="form-card">
+                <h3><i class="fas fa-plus-circle"></i> Nova transação</h3>
+                <form id="formTransacao">
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Nome / Descrição</label>
+                            <input type="text" id="descricao" placeholder="Ex: Salário, Netflix, Alimentação" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Valor (R$)</label>
+                            <input type="number" id="valor" step="0.01" placeholder="0,00" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="input-group">
+                            <label>Data</label>
+                            <input type="date" id="data" required>
+                        </div>
+                        <div class="input-group">
+                            <label>Tipo</label>
+                            <select id="tipo" required>
+                                <option value="entrada">💰 Entrada (Receita)</option>
+                                <option value="saida">💸 Saída (Despesa)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Adicionar transação</button>
+                </form>
+            </div>
+
+            <div class="transacoes-lista-container">
+                <div class="section-header">
+                    <h3><i class="fas fa-list-ul"></i> Todas as transações</h3>
+                    <span id="contadorTransacoes" class="contador-badge">0 itens</span>
+                </div>
+                <div id="listaTransacoes" class="lista-transacoes">
+                    <div class="empty-state">Nenhuma transação cadastrada. Adicione a primeira!</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function renderizarListaTransacoes() {
+            const transacoes = obterTransacoesDoStorage();
+            const container = document.getElementById('listaTransacoes');
+            const contadorSpan = document.getElementById('contadorTransacoes');
+            
+            if(!container) return;
+            
+            if(transacoes.length === 0) {
+                container.innerHTML = '<div class="empty-state">Nenhuma transação cadastrada. Adicione a primeira!</div>';
+                if(contadorSpan) contadorSpan.innerText = '0 itens';
+                return;
+            }
+            
+            if(contadorSpan) contadorSpan.innerText = `${transacoes.length} ${transacoes.length === 1 ? 'item' : 'itens'}`;
+            
+            const ordenadas = [...transacoes].sort((a,b) => new Date(b.data) - new Date(a.data));
+            
+            container.innerHTML = ordenadas.map(transacao => {
+                const valorFormatado = formatarMoeda(transacao.valor);
+                const dataFormatada = formatarData(transacao.data);
+                const tipoClass = transacao.tipo === 'entrada' ? 'tag-entrada' : 'tag-saida';
+                const tipoIcone = transacao.tipo === 'entrada' ? '↑' : '↓';
+                const tipoTexto = transacao.tipo === 'entrada' ? 'Receita' : 'Despesa';
+                
+                return `
+                    <div class="transacao-item" data-id="${transacao.id}">
+                        <div class="transacao-info">
+                            <div class="transacao-nome">${escapeHtml(transacao.descricao)}</div>
+                            <div class="transacao-meta">
+                                <span><i class="far fa-calendar-alt"></i> ${dataFormatada}</span>
+                                <span class="tipo-badge ${tipoClass}">${tipoIcone} ${tipoTexto}</span>
+                            </div>
+                        </div>
+                        <div class="transacao-valor ${transacao.tipo === 'entrada' ? 'valor-verde' : 'valor-vermelho'}">
+                            ${transacao.tipo === 'entrada' ? '+' : '-'} ${valorFormatado}
+                        </div>
+                        <button class="btn-excluir" onclick="removerTransacao('${transacao.id}')">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        const removerTransacaoOriginal = window.removerTransacao;
+        window.removerTransacao = function(id) {
+            if(confirm('Tem certeza que deseja excluir esta transação?')) {
+                let transacoes = obterTransacoesDoStorage();
+                const novasTransacoes = transacoes.filter(t => t.id !== id);
+                localStorage.setItem('transacoes', JSON.stringify(novasTransacoes));
+                if(typeof carregarTransacoes === 'function') carregarTransacoes();
+                renderizarListaTransacoes();
+                if(typeof atualizarDashboard === 'function') atualizarDashboard();
+                if(typeof renderizarUltimasTransacoes === 'function') renderizarUltimasTransacoes();
+                if(window.location.pathname.includes('relatorios.html') && typeof atualizarRelatorios === 'function') atualizarRelatorios();
+                mostrarNotificacao('Transação removida!', 'removido');
+            }
+        };
+        
+        function configurarFormularioTransacao() {
+            const form = document.getElementById('formTransacao');
+            if(!form) return;
+            
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                const descricao = document.getElementById('descricao').value.trim();
+                let valor = parseFloat(document.getElementById('valor').value);
+                const data = document.getElementById('data').value;
+                const tipo = document.getElementById('tipo').value;
+                
+                if(!descricao) {
+                    alert('Por favor, informe a descrição');
+                    return;
+                }
+                if(isNaN(valor) || valor <= 0) {
+                    alert('Informe um valor válido maior que zero');
+                    return;
+                }
+                if(!data) {
+                    alert('Selecione uma data');
+                    return;
+                }
+                
+                const novaTransacao = {
+                    id: Date.now().toString() + Math.random().toString(36).substr(2, 4),
+                    descricao: descricao,
+                    valor: valor,
+                    data: data,
+                    tipo: tipo
+                };
+                
+                let transacoes = obterTransacoesDoStorage();
+                transacoes.push(novaTransacao);
+                localStorage.setItem('transacoes', JSON.stringify(transacoes));
+                
+                document.getElementById('descricao').value = '';
+                document.getElementById('valor').value = '';
+                document.getElementById('data').value = '';
+                document.getElementById('tipo').value = 'entrada';
+                
+                if(typeof carregarTransacoes === 'function') carregarTransacoes();
+                renderizarListaTransacoes();
+                if(typeof atualizarDashboard === 'function') atualizarDashboard();
+                if(typeof renderizarUltimasTransacoes === 'function') renderizarUltimasTransacoes();
+                if(window.location.pathname.includes('relatorios.html') && typeof atualizarRelatorios === 'function') atualizarRelatorios();
+                
+                mostrarNotificacao('Transação adicionada!', 'sucesso');
+            });
+        }
+        
+        function mostrarNotificacao(msg, tipo) {
+            const notif = document.createElement('div');
+            notif.className = `toast-notify ${tipo}`;
+            notif.innerHTML = `<i class="fas ${tipo === 'sucesso' ? 'fa-check-circle' : 'fa-trash-alt'}"></i> ${msg}`;
+            document.body.appendChild(notif);
+            setTimeout(() => notif.classList.add('show'), 10);
+            setTimeout(() => {
+                notif.classList.remove('show');
+                setTimeout(() => notif.remove(), 300);
+            }, 2500);
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            if(typeof obterTransacoesDoStorage !== 'function') {
+                window.obterTransacoesDoStorage = function() {
+                    const dados = localStorage.getItem('transacoes');
+                    return dados ? JSON.parse(dados) : [];
+                };
+                window.formatarMoeda = function(valor) {
+                    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
+                };
+                window.formatarData = function(dataISO) {
+                    if(!dataISO) return '';
+                    const [ano, mes, dia] = dataISO.split('-');
+                    return `${dia}/${mes}/${ano}`;
+                };
+                window.escapeHtml = function(texto) {
+                    if(!texto) return '';
+                    return texto.replace(/[&<>]/g, function(m) {
+                        if(m === '&') return '&amp;';
+                        if(m === '<') return '&lt;';
+                        if(m === '>') return '&gt;';
+                        return m;
+                    });
+                };
+            }
+            configurarFormularioTransacao();
+            renderizarListaTransacoes();
+            if(typeof carregarTransacoes === 'function') carregarTransacoes();
+        });
+    </script>
+</body>
+</html>

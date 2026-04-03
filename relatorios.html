@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monity · Relatórios</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="app-layout">
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fas fa-chart-line"></i>
+                <span>Monity</span>
+            </div>
+            <nav class="nav-links">
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="transacoes.html" class="nav-item">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transações</span>
+                </a>
+                <a href="relatorios.html" class="nav-item active">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Relatórios</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <i class="fas fa-brain"></i> <span>Modo Realidade</span>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="page-header">
+                <h1>Relatórios financeiros</h1>
+                <p>Visão completa da sua saúde financeira</p>
+            </header>
+
+            <div class="cards-grid">
+                <div class="card card-receitas">
+                    <div class="card-icon"><i class="fas fa-arrow-up"></i></div>
+                    <div class="card-info">
+                        <span class="card-label">Total de Receitas</span>
+                        <span class="card-value" id="totalReceitasRel">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="card card-despesas">
+                    <div class="card-icon"><i class="fas fa-arrow-down"></i></div>
+                    <div class="card-info">
+                        <span class="card-label">Total de Despesas</span>
+                        <span class="card-value" id="totalDespesasRel">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="card card-saldo">
+                    <div class="card-icon"><i class="fas fa-wallet"></i></div>
+                    <div class="card-info">
+                        <span class="card-label">Saldo Total</span>
+                        <span class="card-value" id="saldoTotalRel">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relatorios-grid">
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-exchange-alt"></i></div>
+                    <div class="stat-content">
+                        <h4>Total de transações</h4>
+                        <div class="stat-number" id="qtdTransacoes">0</div>
+                        <small>registros financeiros</small>
+                    </div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="stat-content">
+                        <h4>Média de despesas (últimos 30d)</h4>
+                        <div class="stat-number" id="mediaGastos">R$ 0,00</div>
+                        <small>gasto médio diário ↺</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-rocket"></i></div>
+                    <div class="stat-content">
+                        <h4>Maior transação</h4>
+                        <div class="stat-number" id="maiorTransacao">R$ 0,00</div>
+                        <small id="maiorTransacaoNome">—</small>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon"><i class="fas fa-calculator"></i></div>
+                    <div class="stat-content">
+                        <h4>Ticket médio</h4>
+                        <div class="stat-number" id="ticketMedio">R$ 0,00</div>
+                        <small>por movimentação</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="insight-card">
+                <h3><i class="fas fa-chart-simple"></i> Comparativo Receitas vs Despesas</h3>
+                <div class="comparativo-barras">
+                    <div class="barra-item">
+                        <span>Receitas</span>
+                        <div class="barra-bg">
+                            <div class="barra-fill barra-receita" id="barraReceitas" style="width: 0%;"></div>
+                        </div>
+                        <span id="porcentagemReceitas">0%</span>
+                    </div>
+                    <div class="barra-item">
+                        <span>Despesas</span>
+                        <div class="barra-bg">
+                            <div class="barra-fill barra-despesa" id="barraDespesas" style="width: 0%;"></div>
+                        </div>
+                        <span id="porcentagemDespesas">0%</span>
+                    </div>
+                </div>
+                <div class="dica-relatorio">
+                    <i class="fas fa-lightbulb"></i> Quanto maior a barra de Receitas comparada às Despesas, mais saudável.
+                </div>
+            </div>
+
+            <div class="resumo-mensal">
+                <div class="section-header">
+                    <h3><i class="fas fa-calendar-alt"></i> Resumo por período (últimos meses)</h3>
+                </div>
+                <div id="tabelaResumoMensal" class="tabela-mensal">
+                    <div class="empty-state">Adicione transações para visualizar o resumo mensal</div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        function atualizarRelatorios() {
+            const transacoes = obterTransacoesDoStorage();
+            
+            let totalReceitas = 0, totalDespesas = 0;
+            transacoes.forEach(t => {
+                if(t.tipo === 'entrada') totalReceitas += t.valor;
+                else totalDespesas += t.valor;
+            });
+            const saldoTotal = totalReceitas - totalDespesas;
+            
+            document.getElementById('totalReceitasRel').innerHTML = formatarMoeda(totalReceitas);
+            document.getElementById('totalDespesasRel').innerHTML = formatarMoeda(totalDespesas);
+            document.getElementById('saldoTotalRel').innerHTML = formatarMoeda(saldoTotal);
+            
+            const qtd = transacoes.length;
+            document.getElementById('qtdTransacoes').innerText = qtd;
+            
+            let maiorValor = 0;
+            let maiorNome = '';
+            transacoes.forEach(t => {
+                if(t.valor > maiorValor) {
+                    maiorValor = t.valor;
+                    maiorNome = t.descricao;
+                }
+            });
+            document.getElementById('maiorTransacao').innerHTML = formatarMoeda(maiorValor);
+            document.getElementById('maiorTransacaoNome').innerText = maiorNome || '—';
+            
+            const ticketMedio = qtd > 0 ? (totalReceitas + totalDespesas) / qtd : 0;
+            document.getElementById('ticketMedio').innerHTML = formatarMoeda(ticketMedio);
+            
+            const hoje = new Date();
+            const trintaDiasAtras = new Date();
+            trintaDiasAtras.setDate(hoje.getDate() - 30);
+            
+            let despesasUlt30Dias = 0;
+            let diasComDespesa = 0;
+            transacoes.forEach(t => {
+                if(t.tipo === 'saida') {
+                    const dataTrans = new Date(t.data);
+                    if(dataTrans >= trintaDiasAtras && dataTrans <= hoje) {
+                        despesasUlt30Dias += t.valor;
+                        diasComDespesa++;
+                    }
+                }
+            });
+            const mediaGasto = diasComDespesa > 0 ? despesasUlt30Dias / 30 : 0;
+            document.getElementById('mediaGastos').innerHTML = formatarMoeda(mediaGasto);
+            
+            const somaTotal = totalReceitas + totalDespesas;
+            let percReceitas = 0, percDespesas = 0;
+            if(somaTotal > 0) {
+                percReceitas = (totalReceitas / somaTotal) * 100;
+                percDespesas = (totalDespesas / somaTotal) * 100;
+            }
+            document.getElementById('barraReceitas').style.width = `${percReceitas}%`;
+            document.getElementById('barraDespesas').style.width = `${percDespesas}%`;
+            document.getElementById('porcentagemReceitas').innerText = `${percReceitas.toFixed(1)}%`;
+            document.getElementById('porcentagemDespesas').innerText = `${percDespesas.toFixed(1)}%`;
+            
+            renderizarResumoMensal(transacoes);
+        }
+        
+        function renderizarResumoMensal(transacoes) {
+            const container = document.getElementById('tabelaResumoMensal');
+            if(!container) return;
+            
+            if(transacoes.length === 0) {
+                container.innerHTML = '<div class="empty-state">Nenhuma transação registrada</div>';
+                return;
+            }
+            
+            const mesesMap = new Map();
+            transacoes.forEach(t => {
+                const [ano, mes] = t.data.split('-');
+                const chave = `${ano}-${mes}`;
+                if(!mesesMap.has(chave)) {
+                    mesesMap.set(chave, { receitas: 0, despesas: 0, totalTransacoes: 0 });
+                }
+                const grupo = mesesMap.get(chave);
+                if(t.tipo === 'entrada') grupo.receitas += t.valor;
+                else grupo.despesas += t.valor;
+                grupo.totalTransacoes++;
+            });
+            
+            const mesesOrdenados = Array.from(mesesMap.keys()).sort((a,b) => b.localeCompare(a));
+            if(mesesOrdenados.length === 0) {
+                container.innerHTML = '<div class="empty-state">Sem dados para exibir</div>';
+                return;
+            }
+            
+            const nomesMeses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            let html = `
+                <table class="table-mensal">
+                    <thead>
+                        <tr><th>Mês/Ano</th><th>Receitas</th><th>Despesas</th><th>Saldo do mês</th><th>Transações</th></tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            for(let chave of mesesOrdenados) {
+                const [ano, mes] = chave.split('-');
+                const nomeMes = nomesMeses[parseInt(mes)-1];
+                const grupo = mesesMap.get(chave);
+                const saldoMes = grupo.receitas - grupo.despesas;
+                const saldoClass = saldoMes >= 0 ? 'text-verde' : 'text-vermelho';
+                html += `
+                    <tr>
+                        <td><strong>${nomeMes}/${ano}</strong></td>
+                        <td class="text-verde">${formatarMoeda(grupo.receitas)}</td>
+                        <td class="text-vermelho">${formatarMoeda(grupo.despesas)}</td>
+                        <td class="${saldoClass}">${formatarMoeda(saldoMes)}</td>
+                        <td>${grupo.totalTransacoes}</td>
+                    </tr>
+                `;
+            }
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            if(typeof carregarTransacoes === 'function') carregarTransacoes();
+            atualizarRelatorios();
+            
+            window.addEventListener('storage', (e) => {
+                if(e.key === 'transacoes') {
+                    if(typeof carregarTransacoes === 'function') carregarTransacoes();
+                    atualizarRelatorios();
+                }
+            });
+        });
+        
+        window.atualizarRelatorios = atualizarRelatorios;
+    </script>
+</body>
+</html>
