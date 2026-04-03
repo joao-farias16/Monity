@@ -674,3 +674,106 @@ body {
         flex-direction: column;
     }
 }
+
+@media (max-width: 480px) {
+
+    .sidebar {
+        width: 100%;
+        height: 60px;
+        flex-direction: row;
+        align-items: center;
+        padding: 0 10px;
+    }
+
+    .logo-area {
+        padding: 0;
+        border: none;
+        font-size: 1.2rem;
+        margin-left: 20px;
+        margin-right: 100px;
+    }
+
+    .nav-links {
+        flex-direction: row;
+        padding: 0;
+        gap: 6px;
+    }
+
+    .nav-item {
+        padding: 8px;
+        border-radius: 10px;
+    }
+
+    .sidebar-footer {
+        display: none;
+    }
+
+    .main-content {
+        margin-left: 0;
+        margin-top: 60px;
+        padding: 16px;
+        max-width: 100%;
+    }
+
+    .card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .card-info {
+        text-align: left;
+    }
+
+    .card-value {
+        font-size: 1.4rem;
+    }
+
+    .cards-grid {
+        gap: 16px;
+    }
+
+    .relatorios-grid {
+        gap: 16px;
+    }
+
+    .stat-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .barra-bg {
+        height: 20px;
+    }
+
+    .table-mensal {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    .transacao-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .transacao-valor {
+        text-align: left;
+        min-width: auto;
+    }
+
+    .form-row {
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .projecao-box {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .projecao-valor {
+        font-size: 1.5rem;
+    }
+}
